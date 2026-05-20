@@ -1,0 +1,109 @@
+{
+  "_comment": "将此文件内容合并到你的 ~/.claude/settings.json 或 settings.local.json 中。env 部分需要你自行填写。",
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
+    "ANTHROPIC_AUTH_TOKEN": "YOUR_ANTHROPIC_API_KEY_HERE",
+    "ANTHROPIC_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5-20251001",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-7"
+  },
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "allow": [
+      "Bash(claude plugin *)",
+      "Bash(command -v *)",
+      "Bash(brew *)",
+      "Bash(bun *)",
+      "Bash(bash *)",
+      "Bash(python3 *)",
+      "Bash(pip3 *)",
+      "Bash(pip *)",
+      "Bash(npx *)",
+      "Bash(npm *)",
+      "Bash(gh *)",
+      "Bash(git *)",
+      "Bash(curl *)",
+      "Bash(open *)",
+      "Bash(cp *)",
+      "Bash(chmod *)",
+      "Bash(kill *)",
+      "Bash(pkill *)",
+      "Bash(mkdir *)",
+      "Bash(ls *)",
+      "Bash(docker *)",
+      "Bash(rm *)",
+      "Bash(find *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Skill(*)",
+      "WebSearch",
+      "WebFetch(*)",
+      "Read(*)",
+      "Bash(/opt/homebrew/bin/bun --version)"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "claude-hud@claude-hud": true,
+    "skill-creator@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-hud": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/jarrodwatts/claude-hud.git"
+      }
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"${CLAUDE_TOOL_INPUT_FILE_PATH}\" in *.eslint*|*.prettier*|tsconfig*.json|.eslintrc*|.prettierrc*|.stylelint*|.markdownlint*|.hadolint*|biome.json|.biome.json|.editorconfig|commitlint.config.*) echo '⛔ 不要改 linter/formatter 配置文件。修代码，不是关检查。' && exit 1 ;; esac; exit 0"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"${CLAUDE_TOOL_INPUT_FILE_PATH}\" in *.ts|*.tsx|*.js|*.jsx) echo '💡 编辑了 JS/TS 文件，记得跑 typecheck 和格式化' ;; esac"
+          },
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/post-edit-check.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/pre-commit-check.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/stop-summary.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
